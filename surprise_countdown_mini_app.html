@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
+<meta name="theme-color" content="#090b12">
+<title>Surprise Countdown</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<style>
+:root{color-scheme:dark;--gold:#f5c96a;--muted:#aab0c0}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;display:grid;place-items:center;padding:22px;background:radial-gradient(circle at 50% 18%,#4a3820 0,#171722 34%,#080a10 78%);font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;color:#fff}
+.card{width:min(100%,520px);padding:30px 20px 26px;border:1px solid #8b6c35;border-radius:28px;background:linear-gradient(145deg,rgba(35,31,27,.96),rgba(12,14,23,.98));box-shadow:0 22px 70px #0009;text-align:center}
+.gift{font-size:54px;filter:drop-shadow(0 0 18px #e9b94a66)}
+h1{margin:12px 0 8px;font-size:clamp(25px,7vw,36px);letter-spacing:1.5px;color:var(--gold)}
+.sub{margin:0 0 28px;color:var(--muted);font-size:14px}
+.timer{display:grid;grid-template-columns:repeat(4,1fr);gap:9px}
+.unit{padding:17px 5px 13px;border:1px solid #51442d;border-radius:16px;background:linear-gradient(180deg,#27252a,#151720)}
+.num{display:block;font-size:clamp(25px,7vw,36px);font-weight:800;font-variant-numeric:tabular-nums;color:#fff}
+.lbl{display:block;margin-top:6px;font-size:10px;letter-spacing:1.2px;color:var(--gold)}
+.foot{margin-top:25px;color:#c9c1b0;font-size:13px}
+.done{font-size:24px;line-height:1.5;color:var(--gold);font-weight:800}
+</style>
+</head>
+<body>
+<main class="card">
+  <div class="gift">🎁</div>
+  <h1 id="heading">SURPRISE IS COMING</h1>
+  <p class="sub" id="subtitle">Something special is on the way. Stay tuned.</p>
+  <section class="timer" id="timer">
+    <div class="unit"><span class="num" id="days">00</span><span class="lbl">DAYS</span></div>
+    <div class="unit"><span class="num" id="hours">00</span><span class="lbl">HOURS</span></div>
+    <div class="unit"><span class="num" id="minutes">00</span><span class="lbl">MINUTES</span></div>
+    <div class="unit"><span class="num" id="seconds">00</span><span class="lbl">SECONDS</span></div>
+  </section>
+  <div class="foot" id="foot">✨ A little patience makes the moment special ✨</div>
+</main>
+<script>
+(function(){
+  const tg=window.Telegram?.WebApp;
+  if(tg){tg.ready();tg.expand();}
+  const params=new URLSearchParams(location.search);
+  const target=Number(params.get("target"));
+  const el=id=>document.getElementById(id);
+  function tick(){
+    if(!Number.isFinite(target)||target<=0){
+      el("subtitle").textContent="Countdown link is missing its target time.";
+      return;
+    }
+    let left=Math.max(0,Math.floor(target-Date.now()/1000));
+    const d=Math.floor(left/86400); left%=86400;
+    const h=Math.floor(left/3600); left%=3600;
+    const m=Math.floor(left/60); const s=left%60;
+    el("days").textContent=String(d).padStart(2,"0");
+    el("hours").textContent=String(h).padStart(2,"0");
+    el("minutes").textContent=String(m).padStart(2,"0");
+    el("seconds").textContent=String(s).padStart(2,"0");
+    if(target-Date.now()/1000<=0){
+      el("timer").style.display="none";
+      el("heading").textContent="SURPRISE TIME!";
+      el("subtitle").textContent="The wait is over. Go back to the channel for the reveal.";
+      el("foot").textContent="🎉✨🎁";
+      clearInterval(loop);
+    }
+  }
+  tick();
+  const loop=setInterval(tick,1000);
+})();
+</script>
+</body>
+</html>
